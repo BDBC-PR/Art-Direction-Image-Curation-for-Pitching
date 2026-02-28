@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🎨 BDBC - Art Direction - Email Image Curation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      padding: 20px;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+    h1 { font-size: 1.6rem; margin-bottom: 6px; color: #1a1a2e; }
+    .subtitle { color: #666; font-size: 0.9rem; margin-bottom: 18px; }
+    .toggle-all-btn {
+      background: #6c63ff; color: white; border: none;
+      padding: 8px 18px; border-radius: 6px; cursor: pointer;
+      font-size: 0.85rem; margin-bottom: 20px;
+    }
+    .toggle-all-btn:hover { background: #574fd6; }
+
+    .section {
+      background: white; border-radius: 10px; margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07); overflow: hidden;
+    }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; cursor: pointer; user-select: none;
+      background: #1a1a2e; color: white;
+    }
+    .section-header:hover { background: #2a2a4e; }
+    .section-header h2 { font-size: 1rem; font-weight: 600; }
+    .arrow { transition: transform 0.25s; font-size: 1rem; }
+    .arrow.open { transform: rotate(180deg); }
+    .section-body { padding: 18px; display: none; }
+    .section-body.open { display: block; }
+
+    .subsection { border: 1px solid #e8e8e8; border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
+    .subsection-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; cursor: pointer; background: #f0f0f8;
+      font-weight: 600; font-size: 0.9rem;
+    }
+    .subsection-header:hover { background: #e4e4f4; }
+    .subsection-body { padding: 14px; display: none; }
+    .subsection-body.open { display: block; }
+
+    ul { padding-left: 20px; margin: 8px 0; }
+    li { margin-bottom: 6px; line-height: 1.5; }
+    p { margin: 8px 0; line-height: 1.6; }
+    strong { font-weight: 700; }
+    ol { padding-left: 20px; margin: 8px 0; }
+    ol li { margin-bottom: 5px; }
+    a { color: #6c63ff; }
+
+    /* Yes / No branch */
+    .branch { display: flex; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+    .branch-btn {
+      display: flex; align-items: center; gap: 8px; border: none;
+      border-radius: 8px; padding: 10px 16px; font-size: 0.9rem;
+      font-weight: 600; cursor: pointer; flex: 1; min-width: 180px;
+      text-align: left; transition: opacity 0.2s, box-shadow 0.2s;
+    }
+    .branch-btn.yes { background: #e8f5e9; color: #2e7d32; border: 2px solid #a5d6a7; }
+    .branch-btn.yes:hover { background: #c8e6c9; }
+    .branch-btn.no  { background: #fff3e0; color: #e65100; border: 2px solid #ffcc80; }
+    .branch-btn.no:hover  { background: #ffe0b2; }
+    .branch-btn.active-yes { background: #388e3c; color: white; border-color: #388e3c; box-shadow: 0 2px 8px rgba(56,142,60,0.3); }
+    .branch-btn.active-no  { background: #e65100; color: white; border-color: #e65100; box-shadow: 0 2px 8px rgba(230,81,0,0.3); }
+    .branch-result { display: none; margin-top: 10px; padding: 14px; border-radius: 8px; background: #f9f9f9; border: 1px solid #ddd; }
+    .branch-result.visible { display: block; }
+
+    /* Numbered step rows */
+    .step-row {
+      display: flex; align-items: flex-start; gap: 12px;
+      margin: 10px 0; padding: 10px 12px;
+      background: #f9f9f9; border-radius: 8px;
+      border-left: 3px solid #6c63ff; line-height: 1.5;
+    }
+    .step-num {
+      background: #6c63ff; color: white; border-radius: 50%;
+      width: 24px; height: 24px; display: flex; align-items: center;
+      justify-content: center; font-size: 0.75rem; font-weight: 700;
+      flex-shrink: 0; margin-top: 1px;
+    }
+
+    .note { background: #fff8e1; border-left: 4px solid #ffc107; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 0.9rem; }
+    .tip  { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 0.9rem; }
+    .warning { background: #fce4ec; border-left: 4px solid #e91e63; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 0.9rem; }
+    .divider { border: none; border-top: 1px dashed #ddd; margin: 14px 0; }
+    .or-divider { text-align: center; color: #999; font-size: 0.85rem; margin: 12px 0; font-weight: 600; }
+    .arrow-down { margin: 10px 0; text-align: center; color: #999; font-size: 1.2rem; }
+    .complete-banner {
+      background: #e8f5e9; border: 1px solid #4caf50; border-radius: 8px;
+      padding: 14px 18px; text-align: center; font-weight: 600;
+      color: #2e7d32; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🎨 BDBC - Art Direction - Email Image Curation</h1>
+  <p class="subtitle">Complete workflow for selecting, editing, and organizing pitch images | Click sections to expand/collapse</p>
+  <button class="toggle-all-btn" onclick="toggleAll()">Expand All Steps</button>
+
+  <!-- Step One -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2>Step One: Did the client provide imagery?</h2>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="branch">
+        <button class="branch-btn yes" onclick="showBranch('s1','yes',this)">✓ Yes — Client provided imagery</button>
+        <button class="branch-btn no"  onclick="showBranch('s1','no',this)">✗ No — I need to source it</button>
+      </div>
+
+      <div id="s1-yes" class="branch-result">
+        <div class="step-row"><div class="step-num">1</div><div>Download and open all images to review.</div></div>
+        <div class="step-row"><div class="step-num">2</div><div>Review which images are already in landscape orientation.</div></div>
+        <div class="step-row"><div class="step-num">3</div><div>Identify which images could be combined to create a landscape — two portrait images can be placed side by side.</div></div>
+        <div class="tip"><strong>In-album image naming:</strong> Add Brand_Name_ to the beginning of each file name. Don't change the rest of the file name.</div>
+      </div>
+
+      <div id="s1-no" class="branch-result">
+        <div class="step-row"><div class="step-num">1</div><div>Go to the brand's website and find the product you're pitching.</div></div>
+        <div class="step-row"><div class="step-num">2</div><div>Right-click the image thumbnail and choose "Open in new tab."</div></div>
+        <div class="step-row"><div class="step-num">3</div><div>In the URL bar, delete everything after "jpg" or "webp" to get the highest resolution version. Then right-click and save the image.</div></div>
+        <div class="note"><strong>Keep the correct file extension:</strong> JPEG stays .jpg, WebP stays .webp.</div>
+        <div class="tip"><strong>In-album image naming:</strong> Add Brand_Name_ to the beginning of each file name. Don't change the rest of the file name.</div>
+        <hr class="divider">
+        <p><strong>If the file saves as an AVIF</strong>, you'll need to convert it to JPEG first:</p>
+        <p style="margin-top:8px;"><em>On Mac (Preview):</em></p>
+        <ol>
+          <li>Open the file in Preview</li>
+          <li>Go to File → Export</li>
+          <li>Select JPEG from the format dropdown</li>
+          <li>Click Save</li>
+        </ol>
+        <p style="margin-top:10px;"><em>On Windows (Photos app):</em></p>
+        <ol>
+          <li>Open the file with the Photos app</li>
+          <li>Click the three dots → Save as</li>
+          <li>Select JPEG and save</li>
+        </ol>
+        <hr class="divider">
+        <p><strong>Can't open images into a new tab from the website?</strong></p>
+        <div class="step-row"><div class="step-num">→</div><div>Use <a href="https://extract.pics/" target="_blank">extract.pics</a> to pull all images from the page at once.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step Two -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2>Step Two: Select Your Imagery</h2>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="section-body">
+      <p>You'll need to select imagery for two purposes: the Google Photos album you'll share with writers, and the images you'll drop into the body of the email pitch. Here's what to look for:</p>
+      <div class="arrow-down">↓</div>
+      <ul>
+        <li><strong>A flat lay of the product</strong> — For the Google Photos album to share with writers (don't include in the body of the pitch)</li>
+        <li><strong>Full product on model</strong> — For the email pitch and the Google Photos album to share with writers</li>
+        <li><strong>Close-up of the product</strong> — For the email pitch and the Google Photos album</li>
+        <li><strong>Repeat the above for each colorway</strong> — For the email pitch and the Google Photos album to share with writers</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Step Three -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2>Step Three: Download and Save the Imagery</h2>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="branch">
+        <button class="branch-btn yes" onclick="showBranch('s3','yes',this)">✓ Yes — Client provided imagery</button>
+        <button class="branch-btn no"  onclick="showBranch('s3','no',this)">✗ No — Sourcing from the website</button>
+      </div>
+
+      <div id="s3-yes" class="branch-result">
+        <div class="step-row"><div class="step-num">1</div><div>Download all provided images.</div></div>
+        <div class="step-row"><div class="step-num">2</div><div>Open Finder and select all newly downloaded images. On a Mac, hold Shift to select all.</div></div>
+        <div class="step-row"><div class="step-num">3</div><div>Right-click → Rename. Add the brand name with underscores between each word at the start of each file name. <em>Example: Buck_Mason</em></div></div>
+        <div class="step-row"><div class="step-num">4</div><div>In the rename window, select "Before" in the dropdown so the brand name is added to the front.</div></div>
+        <div class="tip">This lets writers easily identify the images when they download them. These images will go into the Google Photos album shared in the pitch.</div>
+      </div>
+
+      <div id="s3-no" class="branch-result">
+        <div class="step-row"><div class="step-num">1</div><div>Right-click each image on the brand's website → Open in new tab → Right-click → Save.</div></div>
+        <div class="step-row"><div class="step-num">2</div><div>Remove any characters in the URL after "jpeg" or "webp" before saving. Keep the correct file extension (.jpg stays .jpg, .webp stays .webp).</div></div>
+        <div class="step-row"><div class="step-num">3</div><div>Open Finder, select all newly downloaded images, right-click → Rename. Add the brand name with underscores. Select "Before" in the dropdown.</div></div>
+        <div class="tip">This makes it easier for editors to identify which brand the image belongs to when they download it.</div>
+        <hr class="divider">
+        <div class="or-divider">— Or, if you can't open images into a new tab —</div>
+        <div class="step-row"><div class="step-num">1</div><div>Use <a href="https://extract.pics/" target="_blank">extract.pics</a> to download all images from the page.</div></div>
+        <div class="step-row"><div class="step-num">2</div><div>Open Finder, select all newly downloaded images.</div></div>
+        <div class="step-row"><div class="step-num">3</div><div>Right-click → Rename. Add the brand name with underscores. <em>Example: Buck_Mason</em></div></div>
+        <div class="step-row"><div class="step-num">4</div><div>Drag and drop all images into your Google Photos album.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step Four -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2>Step Four: Create the Google Photos Album</h2>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="section-body">
+      <p>This is the album you'll create a shareable link for in the pitch.</p>
+      <div class="step-row"><div class="step-num">1</div><div>Open your Google apps menu and select Photos (the pinwheel icon).</div></div>
+      <div class="step-row"><div class="step-num">2</div><div>Create a new album and name it using this structure:</div></div>
+      <div class="note">
+        <strong>Album naming structure — use all caps:</strong><br>
+        Brand name + exact product name as it appears on the product page<br>
+        <em>Example: BUCK MASON MAINSTAY COTTON CUT-OFF SHORT SLEEVE BUTTON DOWN</em><br><br>
+        Or for a collection:<br>
+        <em>Example: B. DRADDY ZEGNA BARUFFA MERINO WOOL COLLECTION</em>
+      </div>
+      <div class="step-row"><div class="step-num">3</div><div>Open Finder, locate your saved images, and drag them into the new album.</div></div>
+      <div class="warning">
+        <strong>Don't add</strong> the Canva images you'll create for the email pitch — those are only for the body of the email.<br><br>
+        <strong>What to add to this album:</strong>
+        <ul>
+          <li>A flat lay of the product</li>
+          <li>Full product on model</li>
+          <li>Close-up of the product</li>
+          <li>Repeat for each colorway</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step Five -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2>Step Five: Generate and Share the Google Photos Album Link</h2>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="step-row"><div class="step-num">1</div><div>In the album, click the three vertical dots in the upper right corner.</div></div>
+      <div class="step-row"><div class="step-num">2</div><div>Select Options.</div></div>
+      <div class="step-row"><div class="step-num">3</div><div>Turn on "Link Sharing" and de-select all other toggles.</div></div>
+      <div class="step-row"><div class="step-num">4</div><div>Click "Copy Link."</div></div>
+      <div class="step-row"><div class="step-num">5</div><div>Paste the link into your pitch where it says: <em>"Hi-res imagery can be found here: [paste link]"</em></div></div>
+    </div>
+  </div>
+
+  <!-- Step Six -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2>Step Six: Create Images in Canva for the Email Pitch</h2>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="section-body">
+
+      <div class="subsection">
+        <div class="subsection-header" onclick="toggleSub(this)">
+          <span>Step 1 — Open Canva and upload your images</span><span class="arrow">▼</span>
+        </div>
+        <div class="subsection-body open">
+          <p>Upload the images you saved that will go in the body of the email pitch.</p>
+          <p>Create a new design with a custom canvas size of <strong>1400 x 932 px</strong>.</p>
+          <p>Name each canvas slide using this structure:</p>
+          <ul>
+            <li>Brand_Name_Exact_Product_Name_as_it_Appears_on_PDP_EMAIL_01.jpg / .png</li>
+            <li>Brand_Name_Exact_Collection_Name_EMAIL_01.jpg / .png</li>
+          </ul>
+          <div class="tip">Numbering as EMAIL_01, EMAIL_02, etc. helps you keep track of the order they'll be inserted into the pitch.</div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-header" onclick="toggleSub(this)">
+          <span>Step 2 — Are you using two images side by side?</span><span class="arrow">▼</span>
+        </div>
+        <div class="subsection-body">
+          <div class="branch">
+            <button class="branch-btn yes" onclick="showBranch('s6b','yes',this)">✓ Yes — Using 2 images</button>
+            <button class="branch-btn no"  onclick="showBranch('s6b','no',this)">✗ No — Using 1 image</button>
+          </div>
+          <div id="s6b-yes" class="branch-result">
+            <p>Each photo should be half the total canvas width:</p>
+            <ul>
+              <li>Set each image to <strong>700px wide</strong> (half of 1400px)</li>
+              <li>Set each image to <strong>932px tall</strong></li>
+            </ul>
+          </div>
+          <div id="s6b-no" class="branch-result">
+            <p>Use the full canvas. Set your single image to <strong>1400px wide × 932px tall</strong> to fill the template.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-header" onclick="toggleSub(this)">
+          <span>Step 3 — Choosing the right images</span><span class="arrow">▼</span>
+        </div>
+        <div class="subsection-body">
+          <p>The backgrounds across your images need to feel cohesive. There are usually editorial and e-comm options to choose from.</p>
+          <ul>
+            <li>If there are two lifestyle images shot outdoors, those typically work great together as the hero image.</li>
+            <li>If one image has a dark studio background, the second image should also have a dark background.</li>
+            <li>If using e-comm images with a white or light background, both images on the same canvas should match.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-header" onclick="toggleSub(this)">
+          <span>Step 4 — Download from Canva</span><span class="arrow">▼</span>
+        </div>
+        <div class="subsection-body">
+          <div class="step-row"><div class="step-num">1</div><div>Click Share in the top right corner of Canva.</div></div>
+          <div class="step-row"><div class="step-num">2</div><div>Select Download.</div></div>
+          <div class="step-row"><div class="step-num">3</div><div>Always choose <strong>PNG format</strong>.</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Step Seven -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2>Step Seven: Reduce the File Size</h2>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="section-body">
+      <p>Compressing your images keeps the email pitch lightweight and easy to send.</p>
+      <div class="step-row"><div class="step-num">1</div><div>Go to <a href="https://tinypng.com/" target="_blank">tinypng.com</a>.</div></div>
+      <div class="step-row"><div class="step-num">2</div><div>Drag and drop the images you downloaded from Canva.</div></div>
+      <div class="step-row"><div class="step-num">3</div><div>Download the compressed files that TinyPNG generates.</div></div>
+    </div>
+  </div>
+
+  <!-- Step Eight -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2>Step Eight: Drop the Images into the Email Pitch</h2>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="tip">
+        <strong>Image placement:</strong> The first image (EMAIL_01) is the hero image and goes right after your signature. The remaining images go at the end of the pitch, after all the text.
+      </div>
+      <div class="step-row"><div class="step-num">1</div><div>Drag and drop the compressed images into your email pitch.</div></div>
+      <div class="step-row"><div class="step-num">2</div><div>Center all images.</div></div>
+      <div class="step-row"><div class="step-num">3</div><div>Use the <strong>Gmail Image Resizer</strong> Google extension. Click on each image, select Customize, and set the size to <strong>700px</strong>.</div></div>
+      <div class="step-row"><div class="step-num">4</div><div>Highlight each image and add a hyperlink to the product or collection landing page. All images should link to the same page.</div></div>
+      <div class="note">When pasting the link, delete any extra characters at the end of the URL and keep only the clean product page address.</div>
+      <div class="complete-banner">✅ All done!<br>Your images are formatted, organized in Google Photos, and ready to go in your pitch.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+  function toggleSection(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.arrow');
+    body.classList.toggle('open');
+    arrow.classList.toggle('open');
+  }
+  function toggleSub(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.arrow');
+    body.classList.toggle('open');
+    arrow.classList.toggle('open');
+  }
+  function toggleAll() {
+    const allBodies = document.querySelectorAll('.section-body');
+    const allArrows = document.querySelectorAll('.section-header .arrow');
+    const btn = document.querySelector('.toggle-all-btn');
+    const anyOpen = [...allBodies].some(b => b.classList.contains('open'));
+    allBodies.forEach(b => anyOpen ? b.classList.remove('open') : b.classList.add('open'));
+    allArrows.forEach(a => anyOpen ? a.classList.remove('open') : a.classList.add('open'));
+    btn.textContent = anyOpen ? 'Expand All Steps' : 'Collapse All Steps';
+  }
+  function showBranch(id, which, btn) {
+    const yesEl = document.getElementById(id + '-yes');
+    const noEl  = document.getElementById(id + '-no');
+    const parent = btn.closest('.section-body, .subsection-body');
+    parent.querySelectorAll('.branch-btn').forEach(b => b.classList.remove('active-yes','active-no'));
+    if (which === 'yes') {
+      btn.classList.add('active-yes');
+      if (yesEl) yesEl.classList.add('visible');
+      if (noEl)  noEl.classList.remove('visible');
+    } else {
+      btn.classList.add('active-no');
+      if (noEl)  noEl.classList.add('visible');
+      if (yesEl) yesEl.classList.remove('visible');
+    }
+  }
+</script>
+</body>
+</html>
